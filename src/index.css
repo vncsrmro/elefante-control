@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #1c1c1b;
+    color: #efeee9;
+    font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+}
+
+.font-editorial-em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.cyber-grid {
+  background-color: #1c1c1b;
+  background-image:
+    linear-gradient(to right, rgba(239, 238, 233, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(239, 238, 233, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #161615;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #363632;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7350b9;
+}

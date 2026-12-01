@@ -1,0 +1,72 @@
+{
+  "name": "elefante-control",
+  "version": "2.0.0",
+  "description": "Elefante Control - Otimizador Windows & CS2 Pro (Max FPS, P1 150+, Debloat & Dev Switcher)",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev:vite": "vite",
+    "build:electron": "esbuild electron/main.ts --bundle --platform=node --external:electron --outfile=dist-electron/main.js && esbuild electron/preload.ts --bundle --platform=node --external:electron --outfile=dist-electron/preload.js && esbuild electron/services/system.ts --bundle --platform=node --external:electron --outfile=dist-electron/system-web.cjs",
+    "web": "node server-web.mjs",
+    "landing": "node server-landing.mjs",
+    "dev": "npm run build:electron && concurrently -k \"npm run dev:vite\" \"wait-on http://localhost:5173 && set KRNL_DEV=1&& electron .\"",
+    "build": "npm run build:electron && tsc --noEmit && vite build",
+    "build:win": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.elefante.control",
+    "productName": "Elefante Control",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "dir"
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Elefante Control",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "include": "build/installer.nsh"
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^0.555.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.2",
+    "postcss": "^8.4.49",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "wait-on": "^8.0.1"
+  },
+  "allowScripts": {
+    "electron@34.5.8": true
+  }
+}

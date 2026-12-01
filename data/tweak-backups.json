@@ -1,0 +1,9 @@
+{
+  "system_responsiveness": true,
+  "win32_priority_balanced": true,
+  "game_dvr": true,
+  "mouse_1to1": true,
+  "tdr_delay_60": false,
+  "render_quantum": false,
+  "ntfs_ultra_io": false
+}

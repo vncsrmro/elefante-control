@@ -1,0 +1,14 @@
+{
+  "settingsByGameId": {
+    "steam:730": {
+      "freeCore0": true,
+      "physicalCoresOnly": true,
+      "performanceCoresOnly": false,
+      "highPriority": true,
+      "dedicatedGpu": true,
+      "disableFso": true,
+      "launchOptions": "-novid -nojoy"
+    }
+  },
+  "customGames": []
+}

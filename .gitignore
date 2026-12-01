@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+tmp/
+.wrangler/
+*.bak
+*.log
+video-launch/out/
