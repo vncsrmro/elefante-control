@@ -10,6 +10,7 @@ import { Workspaces } from './pages/Workspaces';
 import { Tweaks } from './pages/Tweaks';
 import { DevTools } from './pages/DevTools';
 import { Hardware } from './pages/Hardware';
+import { Audio } from './pages/Audio';
 import type {
   Cs2VideoProfile,
   DebloatItem,
@@ -30,7 +31,7 @@ import type {
 export default function App() {
   const initialTab = (() => {
     const param = new URLSearchParams(window.location.search).get('tab') as NavTab | null;
-    const valid: NavTab[] = ['dashboard', 'games', 'debloat', 'tweaks', 'devtools', 'workspaces', 'hardware'];
+    const valid: NavTab[] = ['dashboard', 'games', 'debloat', 'tweaks', 'devtools', 'workspaces', 'hardware', 'audio'];
     return param && valid.includes(param) ? param : 'dashboard';
   })();
   const [activeTab, setActiveTab] = useState<NavTab>(initialTab);
@@ -426,6 +427,8 @@ export default function App() {
             {activeTab === 'hardware' && (
               <Hardware hardware={hardware} telemetry={telemetry} onRefresh={refreshHardware} />
             )}
+
+            {activeTab === 'audio' && <Audio />}
           </div>
         </main>
       </div>

@@ -5,7 +5,8 @@ export type NavTab =
   | 'tweaks'
   | 'devtools'
   | 'workspaces'
-  | 'hardware';
+  | 'hardware'
+  | 'audio';
 
 export type WorkloadProfileId = 'gamer' | 'ai_local' | 'video_adobe' | 'dev';
 
@@ -211,6 +212,11 @@ export interface AppPrefs {
   openAtLogin: boolean;
 }
 
+export interface AudioCableState {
+  driver: boolean;
+  device: boolean;
+}
+
 export interface KrnlApi {
   window: {
     minimize: () => Promise<void>;
@@ -220,6 +226,10 @@ export interface KrnlApi {
   app?: {
     getPrefs: () => Promise<AppPrefs>;
     setPrefs: (prefs: AppPrefs) => Promise<AppPrefs>;
+  };
+  audio?: {
+    getCableState: () => Promise<AudioCableState>;
+    installCable: () => Promise<{ started: boolean; message: string }>;
   };
   system: {
     isAdmin: () => Promise<boolean>;

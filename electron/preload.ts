@@ -12,6 +12,10 @@ contextBridge.exposeInMainWorld('krnl', {
     setPrefs: (prefs: { minimizeToTray: boolean; openAtLogin: boolean }) =>
       ipcRenderer.invoke('app:setPrefs', prefs),
   },
+  audio: {
+    getCableState: () => ipcRenderer.invoke('audio:cableState'),
+    installCable: () => ipcRenderer.invoke('audio:installCable'),
+  },
   system: {
     isAdmin: () => ipcRenderer.invoke('system:isAdmin'),
     getTelemetry: () => ipcRenderer.invoke('system:getTelemetry'),

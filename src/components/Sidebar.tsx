@@ -11,6 +11,7 @@ import {
   Brain,
   Film,
   Coffee,
+  Mic,
 } from 'lucide-react';
 import type { NavTab, WorkloadProfileId } from '../types/krnl';
 import elefantePurple from '../assets/elefante-purple.png';
@@ -39,6 +40,7 @@ const navItems: {
   { id: 'devtools', label: 'Reparo & setup', sub: 'Caches, SFC & Pós-Format', icon: Wrench },
   { id: 'workspaces', label: 'Stacks & dev', sub: 'Docker, WSL2 & Bancos', icon: Layers },
   { id: 'hardware', label: 'Meu hardware', sub: 'CPU, GPU & Memória', icon: Cpu },
+  { id: 'audio', label: 'Áudio & mic', sub: 'Ganho, portão & cabo virtual', icon: Mic },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({

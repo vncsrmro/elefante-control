@@ -1,9 +1,66 @@
-import { app, BrowserWindow, ipcMain, nativeImage, Tray, Menu } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeImage, Tray, Menu, session, shell } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
+import { execSync, spawn } from 'node:child_process';
 import * as system from './services/system';
 
 app.setAppUserModelId('com.elefante.control');
+
+// ---------- Audio (mic gain) helper ----------
+// The microphone chain runs in the renderer (Web Audio); the main process only reports
+// whether the virtual cable exists and, when asked, opens the bundled driver installer.
+const CABLE_DRIVER = 'C:\\Windows\\System32\\drivers\\vbaudio_cable64_win10.sys';
+
+function audioEndpointNames(flow: 'Capture' | 'Render'): string[] {
+  try {
+    const out = execSync(
+      `reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\${flow}" /s /v "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"`,
+      { encoding: 'utf8', windowsHide: true, timeout: 8000 }
+    );
+    return out
+      .split(/\r?\n/)
+      .map((line) => /\{b3f8fa53[^}]*\},6\s+REG_SZ\s+(.+)$/.exec(line.trim())?.[1]?.trim() ?? '')
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function audioCableState(): { driver: boolean; device: boolean } {
+  const names = [...audioEndpointNames('Capture'), ...audioEndpointNames('Render')];
+  const device = names.some((name) => /cable/i.test(name));
+  let driver = device;
+  if (!driver) {
+    try {
+      driver = fs.existsSync(CABLE_DRIVER);
+    } catch {
+      driver = false;
+    }
+  }
+  return { driver, device };
+}
+
+function audioInstallCable(): { started: boolean; message: string } {
+  const base = app.isPackaged
+    ? path.join(process.resourcesPath, 'vbcable')
+    : path.join(app.getAppPath(), 'vendor', 'vbcable');
+  const setup = path.join(base, 'VBCABLE_Setup_x64.exe');
+  if (!fs.existsSync(setup)) {
+    return { started: false, message: 'Instalador do VB-CABLE não encontrado no pacote do app.' };
+  }
+  try {
+    // Elefante Control already runs elevated, so the child installer inherits admin.
+    const child = spawn(setup, [], { cwd: base, detached: true, stdio: 'ignore' });
+    child.unref();
+    return { started: true, message: 'Instalador aberto. Conclua a instalação e reinicie o Windows.' };
+  } catch (error) {
+    return {
+      started: false,
+      message: error instanceof Error ? error.message : 'Não consegui abrir o instalador.',
+    };
+  }
+}
+
 
 interface AppPrefs {
   minimizeToTray: boolean;
@@ -151,12 +208,16 @@ function createWindow(showOnStart = true) {
     mainWindow.setIcon(appIcon);
   }
 
+  // Deep link used by the installer and by shots: --tab=audio opens that page.
+  const tabArg = process.argv.find((arg) => arg.startsWith('--tab='))?.slice(6);
+  const loadOptions = tabArg ? { search: `tab=${tabArg}` } : undefined;
+
   if (process.env.KRNL_DEV === '1') {
     mainWindow.loadURL('http://localhost:5173').catch(() => {
       mainWindow?.loadFile(path.join(__dirname, '../dist/index.html'));
     });
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'), loadOptions);
   }
 
   mainWindow.on('close', (e) => {
@@ -172,6 +233,8 @@ function createWindow(showOnStart = true) {
 }
 
 function registerIpc() {
+  ipcMain.handle('audio:cableState', () => audioCableState());
+  ipcMain.handle('audio:installCable', () => audioInstallCable());
   ipcMain.handle('window:minimize', () => mainWindow?.minimize());
   ipcMain.handle('window:maximize', () => {
     if (mainWindow?.isMaximized()) mainWindow.unmaximize();
@@ -252,6 +315,14 @@ app.whenReady().then(() => {
   prefs = loadPrefs();
   if (prefs.minimizeToTray) ensureTray();
   const startHidden = process.argv.includes('--hidden') && prefs.minimizeToTray;
+
+  const audioPermissions = new Set(['media', 'audioCapture', 'speaker-selection']);
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) =>
+    callback(audioPermissions.has(permission))
+  );
+  session.defaultSession.setPermissionCheckHandler((_contents, permission) =>
+    audioPermissions.has(permission)
+  );
 
   registerIpc();
   createWindow(!startHidden);

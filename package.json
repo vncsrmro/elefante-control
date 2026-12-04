@@ -42,7 +42,13 @@
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
       "include": "build/installer.nsh"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "vendor/vbcable",
+        "to": "vbcable"
+      }
+    ]
   },
   "dependencies": {
     "lucide-react": "^0.555.0",
