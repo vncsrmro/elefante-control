@@ -1,6 +1,6 @@
 {
   "name": "elefante-control",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Elefante Control - Otimizador Windows & CS2 Pro (Max FPS, P1 150+, Debloat & Dev Switcher)",
   "main": "dist-electron/main.js",
   "scripts": {

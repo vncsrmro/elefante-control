@@ -103,13 +103,20 @@ class AudioEngine {
         .map((device) => ({ id: device.deviceId, label: device.label || 'Dispositivo' }));
       const outputs = devices
         .filter((device) => device.kind === 'audiooutput')
-        .map((device) => ({ id: device.deviceId, label: device.label || 'Dispositivo' }));
+        .map((device) => ({ id: device.deviceId, label: device.label || 'Dispositivo' }))
+        .filter((device) => CABLE.test(device.label));
       const cableDevice = outputs.find((device) => CABLE.test(device.label));
-      this.set({
-        inputs,
-        outputs,
-        outputId: this.snapshot.outputId || cableDevice?.id || '',
-      });
+      // Só vale continuar na saída salva se ela ainda for um cabo: mandar o microfone
+      // para os alto-falantes é microfonia, e o app existe para ir parar no cabo.
+      const saved = outputs.find((device) => device.id === this.snapshot.outputId);
+      const outputId = saved && CABLE.test(saved.label) ? saved.id : (cableDevice?.id ?? this.snapshot.outputId);
+      this.set({ inputs, outputs, outputId });
+
+      // O cabo sumiu com o áudio ligado: o Windows cairia no alto-falante e a voz vazaria.
+      if (this.snapshot.running && !cableDevice) {
+        this.set({ error: 'O cabo virtual sumiu; parei o áudio para não vazar nos alto-falantes.' });
+        void this.stop();
+      }
     } catch {
       this.set({ inputs: [], outputs: [] });
     }
@@ -214,7 +221,14 @@ class AudioEngine {
       }
       await this.refreshDevices();
       const output = this.snapshot.outputs.find((device) => CABLE.test(device.label));
-      if (output && !this.snapshot.outputId) this.set({ outputId: output.id });
+      if (!output) {
+        this.set({
+          starting: false,
+          error: 'Nenhum cabo virtual disponível. Sem ele o app não liga o microfone.',
+        });
+        return;
+      }
+      if (this.snapshot.outputId !== output.id) this.set({ outputId: output.id });
 
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -262,7 +276,7 @@ class AudioEngine {
       const sink = new globalThis.Audio();
       sink.srcObject = destination.stream;
       sink.autoplay = true;
-      await sink.setSinkId(this.snapshot.outputId || output?.id || '');
+      await sink.setSinkId(output.id);
       await sink.play().catch(() => {});
       this.sink = sink;
 

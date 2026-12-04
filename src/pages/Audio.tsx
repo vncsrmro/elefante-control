@@ -237,10 +237,20 @@ export const Audio = () => {
               Abrir com o Windows (fica na bandeja)
             </label>
 
-            <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] text-[#8f8e86]">
-              <Mic className="h-3 w-3" />
-              {audio.running ? 'enviando para o cabo' : 'pare o app antes de trocar de microfone'}
-            </p>
+            {(() => {
+              const chosen = audio.outputs.find((device) => device.id === audio.outputId);
+              const toCable = !chosen || /cable|vb-?audio|voicemeeter|virtual audio/i.test(chosen.label);
+              return (
+                <p className={`mt-2 flex items-center gap-1.5 font-mono text-[10px] ${toCable ? 'text-[#8f8e86]' : 'text-amber-300'}`}>
+                  <Mic className="h-3 w-3" />
+                  {audio.running
+                    ? toCable
+                      ? 'enviando para o cabo'
+                      : 'cuidado: enviando para um alto-falante, isso pode dar microfonia'
+                    : 'pare o app antes de trocar de microfone'}
+                </p>
+              );
+            })()}
           </section>
         </div>
       </div>
