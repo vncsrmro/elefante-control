@@ -117,8 +117,8 @@ if(stageOpener&&stageCursor){
   if(screenPanel){screenPanel.style.setProperty('--panel-rx','0deg');screenPanel.style.setProperty('--panel-ry','0deg');}
  });
 }
-if(location.protocol==='file:')document.querySelectorAll('a[download]').forEach(a=>a.href='../release/Elefante%20Control%20Setup%202.0.0.exe');
-else if(location.hostname==='localhost'||location.hostname==='127.0.0.1')document.querySelectorAll('a[download]').forEach(a=>a.href='/download/Elefante-Control-Setup-2.0.0.exe');
+if(location.protocol==='file:')document.querySelectorAll('a[download]').forEach(a=>a.href='../release/Elefante%20Control%20Setup%202.1.0.exe');
+else if(location.hostname==='localhost'||location.hostname==='127.0.0.1')document.querySelectorAll('a[download]').forEach(a=>a.href='/download/Elefante-Control-Setup-2.1.0.exe');
 const pixModal=document.querySelector('#pix-modal');
 if(pixModal){
  const keyEl=document.querySelector('#pix-key-value');

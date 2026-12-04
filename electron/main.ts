@@ -6,6 +6,10 @@ import * as system from './services/system';
 
 app.setAppUserModelId('com.elefante.control');
 
+// O processamento de áudio começa junto com o app, então o Chromium não pode
+// segurar o AudioContext esperando um clique nem congelar a janela na bandeja.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 // ---------- Audio (mic gain) helper ----------
 // The microphone chain runs in the renderer (Web Audio); the main process only reports
 // whether the virtual cable exists and, when asked, opens the bundled driver installer.
@@ -201,6 +205,7 @@ function createWindow(showOnStart = true) {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      backgroundThrottling: false,
     },
   });
 

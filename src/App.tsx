@@ -11,6 +11,7 @@ import { Tweaks } from './pages/Tweaks';
 import { DevTools } from './pages/DevTools';
 import { Hardware } from './pages/Hardware';
 import { Audio } from './pages/Audio';
+import { audioEngine } from './audio/engine';
 import type {
   Cs2VideoProfile,
   DebloatItem,
@@ -129,6 +130,7 @@ export default function App() {
   useEffect(() => {
     if (!window.krnl) return;
     window.krnl.system.isAdmin().then(setIsAdmin);
+    void audioEngine.init();
     refreshTelemetry();
     refreshTweaks();
     refreshDebloat();

@@ -7,7 +7,7 @@ import { exec } from 'node:child_process';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.LANDING_PORT || 8080);
 const WEBSITE_DIR = path.join(__dirname, 'website');
-const INSTALLER_EXE = path.join(__dirname, 'release', 'Elefante Control Setup 2.0.0.exe');
+const INSTALLER_EXE = path.join(__dirname, 'release', 'Elefante Control Setup 2.1.0.exe');
 const PORTABLE_EXE = path.join(__dirname, 'release', 'win-unpacked', 'Elefante Control.exe');
 
 const MIME_TYPES = {
@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
   const reqUrl = decodeURIComponent((req.url || '/').split('?')[0]);
 
   // Direct Installer Download Route
-  if (reqUrl === '/download/Elefante-Control-Setup-2.0.0.exe' || reqUrl === '/download/setup.exe') {
+  if (reqUrl === '/download/Elefante-Control-Setup-2.1.0.exe' || reqUrl === '/download/setup.exe') {
     const targetExe = fs.existsSync(INSTALLER_EXE) ? INSTALLER_EXE : PORTABLE_EXE;
     if (!fs.existsSync(targetExe)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
     const stat = fs.statSync(targetExe);
     res.writeHead(200, {
       'Content-Type': 'application/octet-stream',
-      'Content-Disposition': 'attachment; filename="Elefante Control Setup 2.0.0.exe"',
+      'Content-Disposition': 'attachment; filename="Elefante Control Setup 2.1.0.exe"',
       'Content-Length': stat.size,
     });
     fs.createReadStream(targetExe).pipe(res);
@@ -60,9 +60,9 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}`;
   console.log(`\n======================================================================`);
-  console.log(`  ELEFANTE CONTROL v2.0 PRO — LANDING PAGE OFICIAL & SERVIDOR DOWNLOAD`);
+  console.log(`  ELEFANTE CONTROL v2.1 — LANDING PAGE OFICIAL & SERVIDOR DOWNLOAD`);
   console.log(`  Landing Page: ${url}`);
-  console.log(`  Download EXE: ${url}/download/Elefante-Control-Setup-2.0.0.exe`);
+  console.log(`  Download EXE: ${url}/download/Elefante-Control-Setup-2.1.0.exe`);
   console.log(`======================================================================\n`);
   if (process.env.NO_OPEN !== '1') {
     exec(`start "" "${url}"`);
